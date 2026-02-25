@@ -1,0 +1,53 @@
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sk-kubewall
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sk-kubewall
+  namespace: sk-kubewall
+  labels:
+    app: kubewall
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: kubewall
+  template:
+    metadata:
+      labels:
+        app: kubewall
+    spec:
+      containers:
+      - name: nginx
+        image: ghcr.io/kubewall/kubewall:latest
+        imagePullPolicy: IfNotPresent
+        command: ["kubewall", "--no-open-browser"]
+        args:
+          - --listen=:80
+        ports:
+          - name: http
+            containerPort: 80
+            protocol: TCP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sk-kubewall
+  namespace: sk-kubewall
+  labels:
+    app: kubewall
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Cluster
+  selector:
+    app: kubewall
+  ports:
+    - name: http
+      protocol: TCP
+      port: 7080
+      targetPort: 80
+  loadBalancerIP: 172.72.99.37

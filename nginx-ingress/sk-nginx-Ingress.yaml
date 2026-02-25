@@ -1,0 +1,88 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sk-nginx-ingress
+---
+  apiVersion: apps/v1
+  kind: DaemonSet
+  metadata:
+    name: nginx-ingress-controller
+    namespace: sk-nginx-ingress
+    labels:
+      app: nginx-ingress
+  spec:
+    selector:
+      matchLabels:
+        app: nginx-ingress
+    template:
+      metadata:
+        labels:
+          app: nginx-ingress
+      spec:
+        containers:
+          - name: nginx-ingress-controller
+            image: k8s.gcr.io/ingress-nginx/controller:v1.9.1
+            imagePullPolicy: IfNotPresent
+            env:
+              - name: POD_NAME
+                valueFrom:
+                  fieldRef:
+                    fieldPath: metadata.name
+              - name: POD_NAMESPACE
+                valueFrom:
+                  fieldRef:
+                    fieldPath: metadata.namespace
+            args:
+              - /nginx-ingress-controller
+              - --publish-service=nginx-ingress/loadbalancer-ingress
+              - --election-id=ingress-controller-leader
+              - --ingress-class=nginx-ingress-custom
+            ports:
+              - name: http
+                containerPort: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: nginx-ingress
+  namespace: sk-nginx-myapps
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+spec:
+  ingressClassName: nginx-ingress-custom
+  rules:
+    - host: app1.mine.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: nginx-myapp1
+                port:
+                  number: 80
+    - host: app2and3.mine.local
+      http:
+        paths:
+          - path: /app2/
+            pathType: Prefix
+            backend:
+              service:
+                name: nginx-myapp2 
+                port:
+                  number: 80
+          - path: /app3/
+            pathType: Prefix
+            backend:
+              service:
+                name: nginx-myapp3 
+                port:
+                  number: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: IngressClass
+metadata:
+  name: nginx-ingress-custom
+spec:
+  controller: k8s.io/ingress-nginx
+

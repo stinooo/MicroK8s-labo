@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: loadbalancer-ingress
+  namespace: sk-nginx-ingress
+  labels:
+    app: nginx-ingress
+spec:
+  type: LoadBalancer
+  loadBalancerIP: 172.72.99.40 # <-- fifth IP from your MetalLB pool
+  selector:
+    app: nginx-ingress
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80

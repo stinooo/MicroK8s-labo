@@ -1,0 +1,78 @@
+
+#create namespace and deploy kubewall application
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sk-whoami
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: whoami
+  namespace: sk-whoami
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: whoami
+  template:
+    metadata:
+      labels:
+        app: whoami
+    spec:
+      containers:
+        - name: whoami
+          image: traefik/whoami:latest
+          ports:
+            - containerPort: 80
+---
+# expose whoami service internally in the cluster
+# apiVersion: v1
+# kind: Service
+# metadata:
+#   name: whoami
+#   namespace: sk-whoami
+#   imagePullPolicy: IfNotPresent
+#   labels:
+#     app: whoami
+# spec:
+#   type: ClusterIP        # internal-only service
+#   selector:
+#     app: whoami
+#   ports:
+#     - name: http
+#       protocol: TCP
+#       port: 80           # service port (inside cluster)
+#       targetPort: 80     # container port
+
+# Alternative: NodePort service to expose externally on nodes ips
+# apiVersion: v1
+# kind: Service
+# metadata:
+#   name: whoami
+#   namespace: sk-whoami
+# spec:
+#   type: NodePort        # <— exposes port externally
+#   selector:
+#     app: whoami
+#   ports:
+#     - name: http
+#       port: 80          # service port (internal cluster port)
+#       targetPort: 80    # container port
+#       nodePort: 30080   # optional fixed port; can omit to let K8s choose
+
+# Alternative: LoadBalancer service to expose externally with LB IP
+apiVersion: v1
+kind: Service
+metadata:
+  name: whoami
+  namespace: sk-whoami
+spec:
+  type: LoadBalancer        # <— exposes port externally
+  selector:
+    app: whoami
+  ports:
+    - name: http
+      port: 80          # service port (internal cluster port)
+      targetPort: 80    # container port
+loadBalancerIP: 172.72.99.38

@@ -1,0 +1,44 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: configMap-app1
+  namespace: sk-nginx-myapps
+data:
+  index.html: |
+    <html>
+      <h1>APP 1</h1>
+      <body>
+        Nginx Demo Server running on MicroK8s. 
+        index.html is stored in a ConfigMap object.
+      </body>
+    </html>
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: configmap-app2
+  namespace: sk-nginx-myapps
+data:
+  index.html: |
+    <html>
+      <h1>APP 2</h1>
+      <body>
+        Nginx Demo Server running on MicroK8s. 
+        index.html is stored in a ConfigMap object.
+      </body>
+    </html>
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: configmap-app3
+  namespace: sk-nginx-myapps
+data:
+  index.html: |
+    <html>
+      <h1>APP 3</h1>
+      <body>
+        Nginx Demo Server running on MicroK8s. 
+        index.html is stored in a ConfigMap object.
+      </body>
+    </html>

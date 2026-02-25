@@ -1,0 +1,50 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sk-nginx-configmap
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-demo
+  namespace: sk-nginx-configmap
+  labels:
+    app: nginx-demo
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: nginx-demo
+  template:
+    metadata:
+      labels:
+        app: nginx-demo
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+          - containerPort: 80
+        volumeMounts:
+          - name: html
+            mountPath: /usr/share/nginx/html
+      volumes:
+        - name: html
+          configMap:
+            name: nginx-configmap 
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-service
+  namespace: sk-nginx-configmaps
+spec:
+  type: LoadBalancer        
+  selector:
+    app: nginx-demo
+  ports:
+    - name: http
+      port: 80          
+      targetPort: 80    # container port
+loadBalancerIP: 172.72.99.39

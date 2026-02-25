@@ -1,0 +1,29 @@
+# Create a PersistentVolume that uses the NFS server this is cluster-wide
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: shared-nfs-cluster
+spec:
+  capacity:
+    storage: 5Gi
+  accessModes:
+    - ReadWriteMany
+  nfs:
+    path: /kube
+    server: 172.72.99.32
+volumeBindingMode: WaitForFirstConsumer
+---
+# Create a PersistentVolumeClaim that uses the above PV this is namespaced
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: shared-pvc
+  namespace: sk-nginx-configmap
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 5Gi
+  volumeName: shared-nfs-cluster   # explicitly bind to the cluster-wide PV
+

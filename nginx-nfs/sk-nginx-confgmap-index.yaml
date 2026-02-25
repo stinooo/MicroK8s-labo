@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-configMap
+  namespace: sk-nginx-configmap
+data:
+  index.html: |
+    <html>
+      <h1>Created by Your Name</h1>
+      <body>
+        Nginx Demo Server running on MicroK8s. 
+        index.html is stored in a ConfigMap object.
+      </body>
+    </html>
